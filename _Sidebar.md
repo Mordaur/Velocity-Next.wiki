@@ -5,6 +5,10 @@
 **Formats**
 - [FATX / XTAF](FATX)
 - [STFS](STFS)
+- [SVOD / GOD](SVOD)
+- [XEX](XEX)
+- [ISO / GDFX](ISO)
+- [Crypto](Crypto)
 - [Content and profiles](Content-and-Profiles)
 
 **Method and evidence**

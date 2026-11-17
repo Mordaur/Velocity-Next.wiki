@@ -13,7 +13,11 @@ the backend symbol that implements it.
 | [Coverage matrix](Coverage) | Claim -> source of truth -> implementation -> verification |
 | [Ground truth sources](Ground-Truth-Sources) | Which source is trusted for what, how the kernel was read, discrepancy policy |
 | [FATX / XTAF](FATX) | Partition layout, chain traversal, directory entries, kernel-confirmed rules |
-| [STFS](STFS) | CON/LIVE/PIRS header, block and hash math, bounds, SVOD notes |
+| [STFS](STFS) | CON/LIVE/PIRS header, block and hash math, bounds |
+| [SVOD / GOD](SVOD) | Part layout, hash chain, block mapping, GOD notes |
+| [XEX](XEX) | Header/sections, compression types, LZX gap, encryption |
+| [ISO / GDFX](ISO) | Mount validation, directory records, XGD1/2/3 |
+| [Crypto](Crypto) | CON signatures, hashes, ciphers, keyvault |
 | [Content and profiles](Content-and-Profiles) | Hdd1 layout, profile packages, orphaned saves, export layouts |
 | [Device access](Device-Access) | Raw-device IO, helper/elevation, caches, measured costs |
 | [Hardening and audit](Hardening-and-Audit) | Confirmed defects, fixes, open differences |
@@ -21,10 +25,12 @@ the backend symbol that implements it.
 ## Scope and status
 
 Proven against hardware or the kernel: FATX layout and traversal, FATX
-file-name rules, the STFS header and block math, STFS bounds, content and
-profile layout, and device access. Documented but not yet mined: SVOD block
-maps, the XEX loader and its LZX decoder, ISO/GDFX (`Odfx`), and SFCX cache
-partitions. [Coverage](Coverage) tracks every row and its status.
+file-name rules, the STFS header and block math, STFS bounds, SVOD block layout
+and mapping, XEX headers/sections, GDFX mount and directory rules, the CON
+signature model, content and profile layout, and device access. Known gaps:
+XCompress/LZX and delta XEX extraction, SVOD hash verification, ISO 2352-byte
+dumps, LIVE/PIRS signature verification, and SFCX cache browsing.
+[Coverage](Coverage) tracks every row and its status.
 
 ## Method
 

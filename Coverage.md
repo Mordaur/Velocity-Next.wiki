@@ -19,9 +19,18 @@ has not been mined yet.
 | STFS hash-entry bounds | kernel + audit | `GetBlockHashEntry`, `ExtractBlock`, `BlockToAddress` | corrupt-chain reachability, extraction of 73 MB file | proven |
 | STFS name lookup | kernel (case-insensitive, `*`/`?`) | exact `std::string` compare | none | open difference |
 | STFS volume-descriptor builder | kernel (`StfsBuildVolumeDescriptor`, inverse `StfsComputeNumberOfDataBlocks`) | `WriteVolumeDescriptor` (rehash), no package creation from size | rehash on corpus | partial |
-| SVOD block map | kernel (`SvodMapBlock`, not mined) | `Svod` | listing fix only | pending |
-| XEX loader / compression | kernel (`XexLoadImage*`, `LZX_Decode*`, not mined) | `Xex*IO` | corpus | pending |
-| ISO / GDFX / XGD3 | kernel (`Odfx*`, not mined) + disc observations | `IsoIO` | sample discs only | pending |
+| SVOD header / descriptor | kernel (`SvodReadBackingBlocks`, `SvodMapBlock`) + GOD corpus | `SVOD`, `StfsDefinitions` | synthetic package, corpus header arithmetic | proven |
+| SVOD block map / parts | kernel (`SvodReadBackingBlocks`, `SvodFetchFragmentHandle`) | `SvodLayout`, `SVOD`, `SvodIO` | synthetic legacy package, group/first-sector checks | proven legacy; enhanced partial |
+| SVOD hash verification | kernel verifies the whole chain | not implemented | none | open |
+| XEX header / sections | kernel (`XexpLoadFile`, `XexLoadImageHeaders`) + corpus | `Xex::Parse` | two corpus files (3/6 sections) | proven |
+| XEX compression type 1 | kernel (`XexpLoadRawImage`) | `XexZeroBasedCompressionIO` | corpus type 1 absent | partial |
+| XEX compression type 2/3 | kernel (`XexpLoadCompressedImage`, `XexpDeltaDecompress`) | explicit "not supported" error | corpus files are type 2 | pending (LZX/delta) |
+| XEX encryption / hashes | kernel (`XexpVerifyXexHeaders`, `XexTransformImageKey`) | key trial only | corpus metadata | partial |
+| ISO / GDFX mount | kernel (`OdfxGdfMountVolume`, `OdfxValidateFileExtent`) | `IsoImage::ParseISO` | synthetic XGD1/2/3, signature/extent fixtures | proven |
+| ISO / GDFX directories | kernel (`OdfxGdfFindNextDirectoryEntry`) | `IsoImage::ReadFileListing` | synthetic bounds/marker/cycle/traversal fixtures | proven |
+| ISO 2352-byte dumps | device layer | not implemented | none | open |
+| Crypto: CON resign/hashes | kernel (`XeKeysConsolePrivateKeySign`, `XeCryptSha`) + 3 corpus saves | `XContentHeader`, `StfsPackage`, `Account` | PKCS#1 block and hashes re-derived | proven |
+| Crypto: LIVE/PIRS signatures | kernel (`XeCryptBnQwBeSigFormat/Verify`) | not implemented | none | pending |
 | SFCX cache format | kernel (`Sfcx*`, not mined) | none (cache partitions not browsed) | n/a | out of scope |
 | Content layout (Hdd1) | ConsoleMods + retail drive | `XContentDevice` | drive scan | proven |
 | Profile package / Account | corpus + retail drive | `XContentDeviceProfile`, `Account` | drive restore and gamertag read | proven |
