@@ -30,12 +30,13 @@ The parser reads this table correctly; earlier notes that claimed an
 |---|---|---|
 | 0 | no compression | supported |
 | 1 | raw / zero-based compression | supported |
-| 2 | XCompress/LZX | **not implemented**; common retail format |
-| 3 | delta | **not implemented** |
+| 2 | XCompress/LZX | supported (`XexLzxDecoder`, digest chain) |
+| 3 | delta | not implemented |
 
-Both corpus files are type 2. The old code silently produced an empty
-extraction; it now fails with
-`XEX: XCompress/LZX compression (type 2) is not supported yet`.
+Both corpus files are type 2 and decode to exactly `securityInfo.imageSize` with
+a valid PE image. The image key is selected by the signed SHA-1 of block 0, not
+the `MZ` probe; the CBC state runs continuously across blocks, every block is
+digest-checked, and each chunk's bit reader is re-primed.
 
 Type 2 layout (from `XexpLoadCompressedImage` and the corpus): a 0x24-byte
 base-file descriptor with a digest-chained block list. Each block is
@@ -47,7 +48,13 @@ and persists across chunks. Type 3 uses the same framing with a delta filter.
 The kernel's LZX engine is the unnamed `sub_80158FD0` family (the exported
 `LZX_Decode*` symbols are data in this image): MSB-first 16-bit-LE bit reader,
 standard LZX block types 1/2/3, 24-bit block length, optional E8 header, a
-496-symbol main tree and a 249-symbol length tree for a 32 KiB window.
+496-symbol main tree and a 249-symbol length tree for a 32 KiB window, with a
+maximum code length of 16.
+
+Verification: `default_xell.xex` (196,608 B) and `xbox.XEX` (393,216 B) are
+byte-identical to an independent decoder; type 1 expansion, truncated blocks,
+corrupted block 0/1 and `enc=0` cases are covered. Stored (uncompressed) LZX
+blocks and byte-exact E8 handling are not in the corpus and remain untested.
 
 ## Encryption
 
@@ -68,12 +75,12 @@ digest chain as the key oracle.
 
 ## Open work
 
-1. Implement the XCompress/LZX decoder (and delta), with the digest chain as
-   the validation oracle; this is the main blocker for retail XEX extraction.
+1. Implement delta compression (type 3) and exercise stored LZX blocks/E8
+   against real media.
 2. Validate optional-header entries (sorted IDs, values inside
    `[tableEnd, SizeOfHeaders)`, size-prefixed bounds).
-3. Verify section/header hashes and the header RSA signature.
-4. Select the image key from the descriptor's encryption bit and the digest
-   chain rather than the `MZ` probe.
+3. Verify section/header hashes and the header RSA signature (`XeCryptBnQwBeSig`
+   with the `XBOX360XEX`/`XBOXREVXEX` ids).
+4. Confirm the section table and image-size cap against larger retail XEXs.
 
 See `f67eac6`, `cd5864c`, `c10cf7b`, `0684939` for the related fixes.

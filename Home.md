@@ -28,8 +28,8 @@ Proven against hardware or the kernel: FATX layout and traversal, FATX
 file-name rules, the STFS header and block math, STFS bounds, SVOD block layout
 and mapping, XEX headers/sections, GDFX mount and directory rules, the CON
 signature model, content and profile layout, and device access. Known gaps:
-XCompress/LZX and delta XEX extraction, SVOD hash verification, ISO 2352-byte
-dumps, LIVE/PIRS signature verification, and SFCX cache browsing.
+XEX delta compression, SVOD per-read hash verification, ISO 2352-byte dumps
+(synthetic only), LIVE-retail signature confirmation, and SFCX cache browsing.
 [Coverage](Coverage) tracks every row and its status.
 
 ## Method

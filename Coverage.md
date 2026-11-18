@@ -25,8 +25,9 @@ has not been mined yet.
 | SVOD hash verification | kernel verifies the whole chain | not implemented | none | open |
 | XEX header / sections | kernel (`XexpLoadFile`, `XexLoadImageHeaders`) + corpus | `Xex::Parse` | two corpus files (3/6 sections) | proven |
 | XEX compression type 1 | kernel (`XexpLoadRawImage`) | `XexZeroBasedCompressionIO` | corpus type 1 absent | partial |
-| XEX compression type 2 | kernel (`XexpLoadCompressedImage`) + standalone prototype | `XexCompressedIO` (integration in progress) | both corpus files decode to imageSize and match an independent decoder | prototype proven; integration in progress |
+| XEX compression type 2 | kernel (`XexpLoadCompressedImage`) + corpus | `Xex::ExtractCompressedData`, `XexLzxDecoder` | both corpus files decode to imageSize, PE, match an independent decoder | proven |
 | XEX compression type 3 (delta) | kernel (`XexpDeltaDecompress`) | not implemented | none | pending |
+| XEX stored LZX / E8 | kernel | decoder | corpus flag/clear paths only | untested |
 | XEX encryption / hashes | kernel (`XexpVerifyXexHeaders`, `XexTransformImageKey`) | key trial only | corpus metadata | partial |
 | ISO / GDFX mount | kernel (`OdfxGdfMountVolume`, `OdfxValidateFileExtent`) | `IsoImage::ParseISO` | retail XGD2/XGD3 images + synthetic XGD1 | proven; XGD1 experimental |
 | ISO 2352-byte dumps | device-layer convention | `IsoInfo::sectorStride` | synthetic Mode 1/2 | experimental |
