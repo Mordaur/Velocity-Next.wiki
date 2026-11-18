@@ -28,10 +28,13 @@ header hash for all three corpus saves.
   keyed from the first 16 bytes; our `Account` implementation matches.
 - `XeCryptAesCbc` = AES-128-CBC, block-aligned, caller-carried IV; XEX image
   data. STFS uses no AES.
-- LIVE/PIRS packages carry a different **0x100-byte package signature** at
-  `0x004`, built by `XeCryptBnQwBeSigFormat` (zeros + `0x01` + a 10-byte id +
-  `0xBC` + SHA-1, RC4-obfuscated and byte-reversed). We currently copy it
-  through and do not verify it.
+- LIVE/PIRS packages carry a **0x100-byte RSA-2048 signature** at `0x004`.
+  Despite the earlier assumption, it is standard PKCS#1 v1.5/SHA-1 over
+  `[0x22C,0x344)` with the signature fully byte-reversed — **not**
+  `XeCryptBnQwBeSigFormat`, which the kernel uses only for XEX (`XBOX360XEX` /
+  `XBOXREVXEX` ids, RC4 + `0xBC` block). `XContentHeader::VerifyPackageSignature()`
+  tries the retail/devkit keys (PIRS e=3; LIVE e=65537/devkit e=3); all four
+  corpus PIRS packages verify.
 
 ## Fixes and consequences
 
@@ -50,10 +53,12 @@ header hash for all three corpus saves.
 
 ## What is still open
 
-1. Verify LIVE/PIRS package signatures (`XeCryptBnQwBeSigFormat/Verify`); this
-   needs the 10-byte id and the RSA-2048 key descriptors.
-2. Add the second fallback modulus for PIRS in `XeKeys::VerifyRSASignature`.
-3. Verify STFS/XEX hashes on load so silent corruption is reported instead of
+1. LIVE-retail key is unconfirmed: the LIVE corpus samples are modified/zeroed
+   fixtures. The PIRS-retail key is proven (4/4), and LIVE-devkit is implemented.
+2. XEX `XeCryptBnQwBeSig` verification (ids `XBOX360XEX` / `XBOXREVXEX`) is not
+   implemented; it needs `XeCryptRotSumSha` and a genuine signed XEX.
+3. Add the second fallback modulus for PIRS in `XeKeys::VerifyRSASignature`.
+4. Verify STFS/XEX hashes on load so silent corruption is reported instead of
    accepted.
-4. Verify the console certificate's Microsoft signature when importing a
+5. Verify the console certificate's Microsoft signature when importing a
    keyvault (not required for normal resigning).

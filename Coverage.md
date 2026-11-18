@@ -14,7 +14,8 @@ has not been mined yet.
 | FATX directory entries / end marker | free60 + kernel | `GetChildFileEntries` | drive + corpus; 0x00/0xFF both accepted by kernel | proven |
 | FATX file-name characters | kernel bitmap (`FatxFatIllegalTable`) | `FatxDrive::validFileChar` | bitmap diff over printable ASCII | proven |
 | FATX timestamps | free60 | `FatxFileEntry` raw date/time DWORDs | layout only | partial (no conversion layer) |
-| STFS header / variants | free60 + corpus | `XContentHeader::readMetadata` | CON/LIVE/PIRS corpus | proven for CON/LIVE; no PIRS sample |
+| STFS header / variants | free60 + corpus | `XContentHeader::readMetadata` | CON/LIVE/PIRS corpus; 4 PIRS packages | proven |
+| STFS avatar skeleton metadata | retail PIRS corpus only | `XContentHeader`, `metadata.cpp` | 2/4 retail PIRS items use 0; no kernel/XAM/public-header validator | corpus-derived |
 | STFS block and hash math | kernel 16547 (`StfsComputeBackingDataBlockNumber`, `StfsComputeLevelNBackingHashBlockNumber`) | `StfsPackage::Compute*`, `CalcualateTopLevel` | formula-by-formula diff | proven |
 | STFS hash-entry bounds | kernel + audit | `GetBlockHashEntry`, `ExtractBlock`, `BlockToAddress` | corrupt-chain reachability, extraction of 73 MB file | proven |
 | STFS name lookup | kernel (case-insensitive, `*`/`?`) | exact `std::string` compare | none | open difference |
@@ -24,13 +25,16 @@ has not been mined yet.
 | SVOD hash verification | kernel verifies the whole chain | not implemented | none | open |
 | XEX header / sections | kernel (`XexpLoadFile`, `XexLoadImageHeaders`) + corpus | `Xex::Parse` | two corpus files (3/6 sections) | proven |
 | XEX compression type 1 | kernel (`XexpLoadRawImage`) | `XexZeroBasedCompressionIO` | corpus type 1 absent | partial |
-| XEX compression type 2/3 | kernel (`XexpLoadCompressedImage`, `XexpDeltaDecompress`) | explicit "not supported" error | corpus files are type 2 | pending (LZX/delta) |
+| XEX compression type 2 | kernel (`XexpLoadCompressedImage`) + standalone prototype | `XexCompressedIO` (integration in progress) | both corpus files decode to imageSize and match an independent decoder | prototype proven; integration in progress |
+| XEX compression type 3 (delta) | kernel (`XexpDeltaDecompress`) | not implemented | none | pending |
 | XEX encryption / hashes | kernel (`XexpVerifyXexHeaders`, `XexTransformImageKey`) | key trial only | corpus metadata | partial |
-| ISO / GDFX mount | kernel (`OdfxGdfMountVolume`, `OdfxValidateFileExtent`) | `IsoImage::ParseISO` | synthetic XGD1/2/3, signature/extent fixtures | proven |
+| ISO / GDFX mount | kernel (`OdfxGdfMountVolume`, `OdfxValidateFileExtent`) | `IsoImage::ParseISO` | retail XGD2/XGD3 images + synthetic XGD1 | proven; XGD1 experimental |
+| ISO 2352-byte dumps | device-layer convention | `IsoInfo::sectorStride` | synthetic Mode 1/2 | experimental |
 | ISO / GDFX directories | kernel (`OdfxGdfFindNextDirectoryEntry`) | `IsoImage::ReadFileListing` | synthetic bounds/marker/cycle/traversal fixtures | proven |
 | ISO 2352-byte dumps | device layer | not implemented | none | open |
 | Crypto: CON resign/hashes | kernel (`XeKeysConsolePrivateKeySign`, `XeCryptSha`) + 3 corpus saves | `XContentHeader`, `StfsPackage`, `Account` | PKCS#1 block and hashes re-derived | proven |
-| Crypto: LIVE/PIRS signatures | kernel (`XeCryptBnQwBeSigFormat/Verify`) | not implemented | none | pending |
+| Crypto: LIVE/PIRS signatures | kernel/CON corpus: RSA-2048 PKCS#1 v1.5/SHA-1 over `0x22C/0x118` | `XContentHeader::VerifyPackageSignature` | 4/4 PIRS verify; LIVE samples are modified fixtures | PIRS proven; LIVE-retail pending |
+| Crypto: XEX BeSig | kernel (`XeCryptBnQwBeSigFormat/Verify`) | not implemented | none | pending |
 | SFCX cache format | kernel (`Sfcx*`, not mined) | none (cache partitions not browsed) | n/a | out of scope |
 | Content layout (Hdd1) | ConsoleMods + retail drive | `XContentDevice` | drive scan | proven |
 | Profile package / Account | corpus + retail drive | `XContentDeviceProfile`, `Account` | drive restore and gamertag read | proven |

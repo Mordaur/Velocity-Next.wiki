@@ -64,6 +64,20 @@ Verified with synthetic images:
 - case-insensitive lookup
 - read-only image (FileIO read-only fallback)
 
+## Tested coverage
+
+| Layout | Status |
+|---|---|
+| XGD2 | tested on retail Lips images: mount, listing, extraction, parsed `default.xex` |
+| XGD3 | tested on retail Marvel Avengers and Kinect Star Wars: same checks |
+| XGD1 | synthetic only; **experimental** |
+| 2352-byte Mode 1/2 | synthetic only; **experimental** |
+| XSF | unsupported |
+
+Redump-style Xbox 360 dumps are 2048-byte/sector ISO images; 2352-byte raw
+dumps are a separate CD-style layout. The UI and README mark XGD1 and 2352 as
+experimental.
+
 ## Open items
 
 1. **2352-byte-sector dumps**: detect the stride and user-data offset

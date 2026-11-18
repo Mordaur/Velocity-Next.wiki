@@ -87,6 +87,25 @@ now applies the same bound (see [Hardening and audit](Hardening-and-Audit)).
 formula diff above, by parsing profile/game packages, and by extracting a 73 MB
 internal file. See [Coverage](Coverage) for the open items.
 
+## Avatar metadata (skeleton version)
+
+Avatar items use content type `0x0009000`. The avatar metadata block starts at
+`0x3D9` (subcategory, colorizable, GUID) and the **skeleton version byte is at
+`0x3F1`**.
+
+| Value | Meaning |
+|---|---|
+| `0` | unknown/legacy; observed in 2 of 4 retail PIRS avatar items |
+| `1` | NXE |
+| `2` | Natal |
+| `3` | both |
+
+Neither the kernel, the XAM public symbols nor the public XDK headers define a
+validator for this byte (`XAVATAR_METADATA` is an opaque 1000-byte runtime
+blob; free60 does not document it). The accepted range `0..3` is therefore
+**corpus-derived**, not kernel-proven. Rejecting 0 was our bug; the metadata
+editor keeps 0 selectable as "Unknown (0)".
+
 ## SVOD / GOD
 
 SVOD packages (`fileSystem = 1`) split the data across several files and use a
