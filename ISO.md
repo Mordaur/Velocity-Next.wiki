@@ -25,41 +25,54 @@ partitions. Our `IsoImage` implements the GDF path only.
 
 ## Directory records
 
-64-byte fixed header + name; little-endian:
+14-byte fixed header + name, little-endian (the kernel loads the u32 fields
+with `lwbrx`, which is a little-endian load on the big-endian CPU):
 
 | Offset | Size | Field |
 |---|---|---|
-| 0x00 | u16 ×2 | AVL left/right (ignored by the linear enumerator) |
+| 0x00 | u16 ×2 | AVL left/right (4-byte units; ignored by the linear enumerator) |
 | 0x04 | u32 | start sector |
 | 0x08 | u32 | size in bytes |
 | 0x0C | u8 | attributes (`0x10` directory) |
 | 0x0D | u8 | name length |
 | 0x0E | n | raw name bytes (no terminator, no encoding conversion) |
 
-- A record must satisfy `offset <= 0x7F2` and `offset + nameLen <= 0x7F2`
-  inside its 2048-byte sector; otherwise the kernel returns
-  `STATUS_DISK_CORRUPT_ERROR`.
-- A `0xFFFFFFFF` dword is an **end marker for the sector**: skip to the next
-  2048-byte boundary and continue. It is not end-of-directory.
-- Stride is `(nameLen + 17) & ~3`.
-- Names are raw bytes. Lookup in the kernel is case-insensitive; GDF does not
-  strip `;`/`.` (that is ISO9660/CDFS behaviour).
-- Enumeration stops at the declared directory size; directories can span
-  sectors. The kernel's per-directory cap is 4096 records (`0x40000` bytes).
+The kernel's sector-tail rule (`OdfxGdfFindNextDirectoryEntry`):
+
+1. Read the first u32 at the current offset **before any bounds check**. If it
+   is `0xFFFFFFFF`, the rest of the sector is padding: continue at the next
+   2048-byte boundary. It is not end-of-directory.
+2. Otherwise, a tail with `inSector > 0x7F2`, or a record whose
+   `inSector + nameLen > 0x7F2`, is corruption and the kernel returns
+   `STATUS_DISK_CORRUPT_ERROR`.
+3. Otherwise the record is valid and the next offset is
+   `(nameLen + 17) & ~3` from the record start.
+4. Enumeration stops at the declared directory size.
+
+A record never straddles a sector boundary. Directories can span many sectors:
+the 0xFFFFFFFF marker is the normal way to pad a sector tail.
+
+Names are raw bytes. Lookup in the kernel is case-insensitive; GDF does not
+strip `;`/`.` (that is ISO9660/CDFS behaviour).
 
 ## Our implementation
 
 `IsoImage::ParseISO` / `ReadFileListing` / `GetFileEntry` / `extractFile`.
 
-Verified with synthetic images:
+Verified with synthetic images and retail media:
 
-- valid nested listing and extraction
-- XGD2 and XGD3 sparse layouts and type reporting
+- valid nested listing and extraction; XGD2 and XGD3 sparse layouts
+- **multi-sector directories**: sector tails carrying the end marker are
+  skipped and the walk continues (previously it stopped at the first tail, so
+  `ixGameFramework\Shaders\_ps` listed 54 of 87 files and `lps\AlbumJackets`
+  73 of 80)
+- all six retail XGD2/XGD3 images match a record-level parser (119, 1065, 1576,
+  3351, 3607 and 3658 files; 13,376 total) and the previously missing entries
+  extract byte-identically to a raw read at the recorded sector/size
 - missing `0x7EC` signature → open fails
 - root extent past EOF → open fails
-- directory spanning sectors, end marker at sector offset 0
+- directory crossing a sector boundary, end marker at sector offset 0
 - cyclic directory (depth/visited guard)
-- record crossing a sector boundary
 - path-traversal name (`..\..\x`) → extraction rejected
 - case-insensitive lookup
 - read-only image (FileIO read-only fallback)

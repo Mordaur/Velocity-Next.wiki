@@ -31,6 +31,7 @@ has not been mined yet.
 | XEX encryption / hashes | kernel (`XexpVerifyXexHeaders`, `XexTransformImageKey`) | key trial only | corpus metadata | partial |
 | ISO / GDFX mount | kernel (`OdfxGdfMountVolume`, `OdfxValidateFileExtent`) | `IsoImage::ParseISO` | retail XGD2/XGD3 images + synthetic XGD1 | proven; XGD1 experimental |
 | ISO 2352-byte dumps | device-layer convention | `IsoInfo::sectorStride` | synthetic Mode 1/2 | experimental |
+| ISO directory walk | kernel (`OdfxGdfFindNextDirectoryEntry`) | `IsoImage::ReadFileListing` | six retail XGD2/XGD3 images, 13,376 files; record-level parser | proven |
 | ISO / GDFX directories | kernel (`OdfxGdfFindNextDirectoryEntry`) | `IsoImage::ReadFileListing` | synthetic bounds/marker/cycle/traversal fixtures | proven |
 | ISO 2352-byte dumps | device layer | not implemented | none | open |
 | Crypto: CON resign/hashes | kernel (`XeKeysConsolePrivateKeySign`, `XeCryptSha`) + 3 corpus saves | `XContentHeader`, `StfsPackage`, `Account` | PKCS#1 block and hashes re-derived | proven |
