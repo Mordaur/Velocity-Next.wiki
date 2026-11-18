@@ -68,8 +68,8 @@ block low at every group start, returning level-0 hash bytes as file data.
 | Offset | Field |
 |---|---|
 | `0x379` | 0x24-byte SVOD descriptor: rootHash, flags, dataBlockCount, dataBlockOffset |
-| `0x39D` | dataFileCount (parts) |
-| `0x3A1` | dataFileCombinedSize (payload + hash blocks) |
+| `0x39D` | dataFileCount (parts), big-endian u32 |
+| `0x3A1` | dataFileCombinedSize (payload + hash blocks), big-endian u64 |
 | `0x3A9` | file system = 1 |
 
 `dataBlockCount` and `dataBlockOffset` are **big-endian u24**. The corpus GOD
@@ -94,17 +94,28 @@ Verified with a synthetic legacy package:
 - enhanced/legacy data block offsets (`0x3000` vs `0x2000`)
 - GDF listing and file read through `SvodIO`
 
+Verified on a complete GOD package (Lips, 30 parts) produced from the retail
+ISO:
+
+- `VerifyRoot()` ok; 1576 files / 274 directories, the same as the ISO
+- `default.xex`, `ixGameFramework/Shaders/_ps/PS_MAT_SMP._ps` and an
+  `lps/AlbumJackets` entry are byte-identical to the ISO extraction
+- the GDF listing uses the same sector-tail rule as the ISO walker: a
+  0xFFFFFFFF dword skips to the next sector, so multi-sector directories are
+  enumerated completely (previously 1536 of 1576 files)
+
 ## Open items
 
-1. **Hash verification** is not implemented. The kernel verifies every data
-   block against the level-0 table and the master chain, returns
-   `STATUS_DISK_CORRUPT_ERROR` and zero-fills on mismatch. We cannot detect
-   bit-rot, a truncated part, or a mapping bug. The cheapest first step is to
-   verify `rootHash` against part 0's master at open.
+1. **Hash verification** is per-volume, not per-read. `VerifyRoot()` checks
+   part 0's master block against the descriptor rootHash at open, and
+   `Verify()` walks every data block, level-0 table and the master chain. Per-
+   read verification (the kernel's behaviour, with zero-fill on mismatch) is
+   still not implemented, so a read after open can return corrupt data without
+   an error.
 2. `dataBlockOffset` has no non-zero sample yet; the subtraction is implemented
    but needs a real image to confirm.
 3. The enhanced-layout path is implemented and unit-tested at the mapping level,
    but not exercised on a real enhanced package.
-4. The kernel caps parts at 56 (`0x38`); we validate the header count but do not
-   reject larger values explicitly.
+4. The kernel caps parts at 56 (`0x38`); `ValidateDataFiles()` rejects 0 and
+   values above `0x38`.
 5. `SvodMultiFileIO` is dead code and should be removed.
