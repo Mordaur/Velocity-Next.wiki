@@ -22,6 +22,10 @@ partitions. Our `IsoImage` implements the GDF path only.
   - XGD3 base `0x02080000` (LBA `0x4100`)
 - The kernel never uses a non-zero volume base inside ODFX; the video/data split
   is a device-layer concept.
+- Scene images are produced and verified with abgx360, which probes sector 32
+  at `0`, `0xFD90000` (XGD2) and `0x2080000` (XGD3) — the same bases — and
+  addresses everything in 2048-byte sectors. Its directory walk uses the AVL
+  child offsets (u16, little-endian, ×4), so it never meets a sector tail.
 
 ## Directory records
 
