@@ -89,22 +89,44 @@ internal file. See [Coverage](Coverage) for the open items.
 
 ## Avatar metadata (skeleton version)
 
-Avatar items use content type `0x0009000`. The avatar metadata block starts at
-`0x3D9` (subcategory, colorizable, GUID) and the **skeleton version byte is at
-`0x3F1`**.
+Avatar items use content type `0x0009000`. Two different fields carry a
+skeleton version, and they are not interchangeable:
 
-| Value | Meaning |
-|---|---|
-| `0` | unknown/legacy; observed in 2 of 4 retail PIRS avatar items |
-| `1` | NXE |
-| `2` | Natal |
-| `3` | both |
+- **Package header**: the avatar block starts at `0x3D9` (subcategory,
+  colorizable, GUID) and the skeleton byte is at **`0x3F1`** -- `0`
+  unspecified, `1` NXE, `2` Natal, `3` both. This is a package-level hint.
+- **STRB asset metadata**: block 6 (`AssetMetadata`, legacy) stores no version
+  and means NXE; block 8 (`AssetMetadataVersioned`) stores the version at
+  payload offset 14. This is the value the SDK and the console validate.
 
-Neither the kernel, the XAM public symbols nor the public XDK headers define a
-validator for this byte (`XAVATAR_METADATA` is an opaque 1000-byte runtime
-blob; free60 does not document it). The accepted range `0..3` is therefore
-**corpus-derived**, not kernel-proven. Rejecting 0 was our bug; the metadata
-editor keeps 0 selectable as "Unknown (0)".
+Evidence (retail 17559 + XDK 21256.3):
+
+- `AvatarAssetMetadata /sv` reports the STRB value; `AvatarAssetVerifier`
+  accepts only `1` or `2` inside an asset (`AV0142` otherwise) and
+  cross-checks geometry (`AV0149`). Re-tagging `0x3F1` changes neither tool's
+  answer, and both reject an STFS package outright (`AV0136`/`AV4029`).
+- Devkit `Avatars::AssetMetadata_c` (`ReadV1`/`ReadV2`) fills metadata `+0x10`;
+  `AvatarSkeleton_c::GetRescaling` resolves `0` as
+  `(TitleLibrary::g_Version >= 3) ? 2 : 1`, traps above `2`, then loads the
+  embedded skeleton (`EmbeddedSkeleton_c::LoadSkeleton(1|2)`).
+- Retail `xam.xex`/`dash.xex` embed byte-identical NXE/Natal skeletons and
+  compare the asset value at `+0x10` in gates `0x819670CC`, `0x81967590`,
+  `0x81967DE8`, `0x819680D8`, `0x819697D4`.
+- The header byte is **not read** by the dashboard: none of the 18 decoded
+  17559 modules contains a displacement-`0x3F1` access. Its only reference is
+  the test-automation query `XMsgInProcessCall(0xFC, 0x58017, &{offset,size}, 0)`,
+  which returns success without sending unless `XamSetAutomation` enabled the
+  global at `0x81A3CDBC`; the registered proc is `XamMessageProc`, which
+  rejects the packet. The 16547 devkit kernel has no `0x3F1`/STRB/avatar code.
+- Asset packs (`AvatarAssetPack.toc`) are read-only on the console
+  (`XAvatarTOC::FileReadBinary` only, no write symbols); the stored version
+  comes from the STRB metadata in the offline pipeline, and `g_Version` only
+  selects the runtime target it is compared against.
+
+Practical rule: keep `0x3F1` consistent with the files shipped (`1` =
+`asset.bin`, `2` = `asset_v2.bin`, `3` = both, `0` = unspecified), and treat
+the STRB value as authoritative (`1..2`, matching the geometry). Our reader
+accepts `0..3`; rejecting `0` was a bug.
 
 ## SVOD / GOD
 

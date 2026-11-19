@@ -15,7 +15,7 @@ has not been mined yet.
 | FATX file-name characters | kernel bitmap (`FatxFatIllegalTable`) | `FatxDrive::validFileChar` | bitmap diff over printable ASCII | proven |
 | FATX timestamps | free60 | `FatxFileEntry` raw date/time DWORDs | layout only | partial (no conversion layer) |
 | STFS header / variants | free60 + corpus | `XContentHeader::readMetadata` | CON/LIVE/PIRS corpus; 4 PIRS packages | proven |
-| STFS avatar skeleton metadata | retail PIRS corpus only | `XContentHeader`, `metadata.cpp` | 2/4 retail PIRS items use 0; no kernel/XAM/public-header validator | corpus-derived |
+| STFS avatar skeleton metadata | XDK 21256.3 tools + devkit symbols + retail 17559 | `XContentHeader`, `metadata.cpp`, `AvatarAsset` | STRB is authoritative (verifier 1/2, `AV0142`/`AV0149`); `0x3F1` is a header hint read only by the automation query; 16547 kernel clean | proven |
 | STFS block and hash math | kernel 16547 (`StfsComputeBackingDataBlockNumber`, `StfsComputeLevelNBackingHashBlockNumber`) | `StfsPackage::Compute*`, `CalcualateTopLevel` | formula-by-formula diff | proven |
 | STFS hash-entry bounds | kernel + audit | `GetBlockHashEntry`, `ExtractBlock`, `BlockToAddress` | corrupt-chain reachability, extraction of 73 MB file | proven |
 | STFS name lookup | kernel (case-insensitive, `*`/`?`) | exact `std::string` compare | none | open difference |
