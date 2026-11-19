@@ -13,7 +13,7 @@ has not been mined yet.
 | FATX chain traversal and sentinels | kernel 16547 (`FatxFreeClusters`, `FatxFindNextDirectoryEntry`) | `FatxDrive::ReadClusterChain`, `GetChildFileEntries` | behaviour diff; corrupt-chain generator | proven; one documented difference |
 | FATX directory entries / end marker | free60 + kernel | `GetChildFileEntries` | drive + corpus; 0x00/0xFF both accepted by kernel | proven |
 | FATX file-name characters | kernel bitmap (`FatxFatIllegalTable`) | `FatxDrive::validFileChar` | bitmap diff over printable ASCII | proven |
-| FATX timestamps | free60 | `FatxFileEntry` raw date/time DWORDs | layout only | partial (no conversion layer) |
+| FATX timestamps | kernel 16547 (`FatxFatTimestampToTime`/`FatxTimeToFatTimestamp`, identical STFS pair) + round-trip test | `FatxFileEntry`, `DWORDToMSTime`/`MSTimeToDWORD` | bit-by-bit match with the kernel codec (year 1980 base, two-second units, 5-bit fields); 1980..2050 round-trip and 21->20 rounding in `tests/smoke.cpp` | proven |
 | STFS header / variants | free60 + corpus | `XContentHeader::readMetadata` | CON/LIVE/PIRS corpus; 4 PIRS packages | proven |
 | STFS avatar skeleton metadata | XDK 21256.3 tools + devkit symbols + retail 17559 | `XContentHeader`, `metadata.cpp`, `AvatarAsset` | STRB is authoritative (verifier 1/2, `AV0142`/`AV0149`); `0x3F1` is a header hint read only by the automation query; 16547 kernel clean | proven |
 | STFS block and hash math | kernel 16547 (`StfsComputeBackingDataBlockNumber`, `StfsComputeLevelNBackingHashBlockNumber`) | `StfsPackage::Compute*`, `CalcualateTopLevel` | formula-by-formula diff | proven |
